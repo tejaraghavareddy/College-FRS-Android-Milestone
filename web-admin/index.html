@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>College FRS | Admin</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="shell">
+  <header>
+    <div>
+      <p class="eyebrow">COLLEGE ATTENDANCE</p>
+      <h1>FRS Admin</h1>
+    </div>
+    <div class="header-actions">
+      <span id="serverBadge" class="badge muted">Not connected</span>
+      <button id="logout" class="quiet hidden" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <section id="login" class="panel login">
+    <h2>Administrator sign in</h2>
+    <form id="loginForm">
+      <label>API server URL
+        <input id="apiUrl" type="url" placeholder="http://localhost:8000" autocomplete="url" required>
+        <span class="hint">Use https:// in production. For a LAN server use http://YOUR-SERVER-IP:8000.</span>
+      </label>
+      <label>Username<input id="username" value="admin" autocomplete="username" required></label>
+      <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+      <button type="submit" id="loginButton">Sign in</button>
+      <p id="loginError" class="error" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <nav aria-label="Dashboard sections">
+      <button class="tab active" type="button" data-tab="overview">Overview</button>
+      <button class="tab" type="button" data-tab="students">Students</button>
+      <button class="tab" type="button" data-tab="attendance">Attendance</button>
+      <button class="tab" type="button" data-tab="reports">Reports</button>
+      <button class="tab" type="button" data-tab="qr">QR Sessions</button>
+    </nav>
+
+    <!-- Overview -->
+    <section id="overview" class="view">
+      <div class="stats">
+        <article><span>Students</span><strong id="total">—</strong></article>
+        <article><span>Face enrolled</span><strong id="enrolled">—</strong></article>
+        <article><span>Present today</span><strong id="present">—</strong></article>
+        <article><span>Absent today</span><strong id="absent">—</strong></article>
+      </div>
+      <div class="panel">
+        <div class="toolbar">
+          <h2>Recent attendance</h2>
+          <button id="refreshOverview" class="quiet" type="button">Refresh</button>
+        </div>
+        <p id="overviewError" class="error" role="alert"></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Time</th><th>Student ID</th><th>Name</th><th>Status</th><th>Method</th><th>Session</th></tr></thead>
+            <tbody id="recent"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Students -->
+    <section id="students" class="view hidden">
+      <div class="panel">
+        <h2>Create student login</h2>
+        <form id="studentForm" class="formgrid">
+          <label>Student ID<input name="student_id" required maxlength="64" placeholder="e.g. CS2024001"></label>
+          <label>Full name<input name="full_name" required maxlength="160"></label>
+          <label>Username<input name="username" required maxlength="80" autocomplete="off"></label>
+          <label>Temporary password<input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+          <button type="submit">Create student</button>
+        </form>
+        <p class="hint">Passwords need at least 8 characters, with a letter and a number.</p>
+        <p id="studentMessage" role="status"></p>
+      </div>
+
+      <div class="panel">
+        <h2>Enroll student face</h2>
+        <p class="hint">Upload a photo of the student ID card and a clear front-facing photo of the student. The server reads the card with OCR and matches the printed and live faces with the OpenCV models.</p>
+        <form id="enrollForm" class="formgrid">
+          <label>Student ID<input name="student_id" required maxlength="64" list="studentIdList"></label>
+          <span></span>
+          <label>ID card image<input name="card" type="file" accept="image/*" required></label>
+          <label>Live face image<input name="live_face" type="file" accept="image/*" capture="user" required></label>
+          <button type="submit">Verify &amp; enroll face</button>
+        </form>
+        <datalist id="studentIdList"></datalist>
+        <p id="enrollMessage" role="status"></p>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <h2>Student roster</h2>
+          <button id="refreshStudents" class="quiet" type="button">Refresh</button>
+        </div>
+        <p id="studentsError" class="error" role="alert"></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student ID</th><th>Name</th><th>Username</th><th>Face</th><th>Status</th><th>Last sign-in</th><th>Actions</th></tr></thead>
+            <tbody id="roster"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Attendance -->
+    <section id="attendance" class="view hidden">
+      <div class="panel">
+        <h2>Attendance records</h2>
+        <form id="attendanceFilter" class="formgrid">
+          <label>From date<input type="date" id="attFrom" name="date_from"></label>
+          <label>To date<input type="date" id="attTo" name="date_to"></label>
+          <label>Student
+            <select id="attStudent" name="student_id"><option value="">All students</option></select>
+          </label>
+          <label>Method
+            <select id="attMethod" name="method">
+              <option value="">All methods</option>
+              <option value="qr+face+gps">QR + face + GPS</option>
+              <option value="face">Face only</option>
+            </select>
+          </label>
+          <label>Status
+            <select id="attResult" name="result">
+              <option value="">All records</option>
+              <option value="VERIFIED">Verified</option>
+            </select>
+          </label>
+          <div class="button-row">
+            <button type="submit">Apply filters</button>
+            <button type="button" id="resetAttendance" class="quiet">Reset</button>
+            <button type="button" id="exportAttendance" class="quiet">Export CSV</button>
+          </div>
+        </form>
+        <p id="attendanceMessage" role="status"></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Recorded at</th><th>Student ID</th><th>Name</th><th>Status</th><th>Similarity</th><th>Method</th><th>GPS distance</th><th>Session</th></tr></thead>
+            <tbody id="attendanceRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reports -->
+    <section id="reports" class="view hidden">
+      <div class="panel">
+        <h2>Attendance report</h2>
+        <form id="reportForm" class="formgrid">
+          <label>From date<input type="date" id="repFrom" name="date_from"></label>
+          <label>To date<input type="date" id="repTo" name="date_to"></label>
+          <button type="submit">Generate report</button>
+          <button type="button" id="exportReport" class="quiet">Export CSV</button>
+        </form>
+        <p id="reportMessage" role="status"></p>
+        <div class="stats compact">
+          <article><span>Active students</span><strong id="repStudents">—</strong></article>
+          <article><span>Verified records</span><strong id="repRecords">—</strong></article>
+          <article><span>Class days</span><strong id="repDays">—</strong></article>
+          <article><span>Attendance</span><strong id="repPercent">—</strong></article>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Daily attendance</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Students present</th></tr></thead>
+            <tbody id="reportDaily"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Per-student summary</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student ID</th><th>Name</th><th>Days present</th><th>Last present on</th></tr></thead>
+            <tbody id="reportStudents"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- QR sessions -->
+    <section id="qr" class="view hidden">
+      <div class="panel">
+        <h2>Generate attendance QR</h2>
+        <p class="hint">Set the class venue coordinates. Students must scan this temporary QR and pass face and GPS verification inside the allowed radius.</p>
+        <form id="qrForm" class="formgrid">
+          <label>Session / class name<input name="label" value="Class attendance" required maxlength="120"></label>
+          <label>QR validity (minutes)<input name="duration_minutes" type="number" min="1" max="120" value="10" required></label>
+          <label>Venue latitude<input name="latitude" type="number" step="any" placeholder="e.g. 14.6819" required></label>
+          <label>Venue longitude<input name="longitude" type="number" step="any" placeholder="e.g. 77.6006" required></label>
+          <label>Allowed radius (metres)<input name="radius_m" type="number" min="20" max="2000" value="100" required></label>
+          <div class="button-row">
+            <button type="button" id="useVenueLocation" class="quiet">Use this device's location</button>
+            <button type="submit">Create QR session</button>
+          </div>
+        </form>
+        <p id="qrMessage" role="status"></p>
+        <div id="qrResult" class="qr-result hidden">
+          <div>
+            <h3 id="qrLabel"></h3>
+            <p id="qrExpiry"></p>
+            <img id="qrImage" alt="Temporary attendance QR code">
+            <p id="qrCountdown" class="countdown"></p>
+            <div class="button-row center">
+              <a id="qrDownload" class="button-link" download="attendance-qr.png">Download PNG</a>
+              <button type="button" id="qrDeactivateCurrent" class="danger quiet">Deactivate now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="toolbar">
+          <h2>QR sessions</h2>
+          <button id="refreshQr" class="quiet" type="button">Refresh</button>
+        </div>
+        <p id="qrListMessage" role="status"></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Session</th><th>Created</th><th>Expires</th><th>Radius</th><th>Attendance</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="qrSessions"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </section>
+</main>
+
+<dialog id="resetDialog" class="dialog">
+  <form id="resetForm" method="dialog">
+    <h2>Reset student password</h2>
+    <p id="resetTarget" class="hint"></p>
+    <label>New password
+      <input name="password" type="password" minlength="8" required autocomplete="new-password">
+    </label>
+    <p class="hint">At least 8 characters, with a letter and a number.</p>
+    <p id="resetMessage" class="error" role="alert"></p>
+    <div class="button-row">
+      <button type="submit">Save password</button>
+      <button type="button" id="resetCancel" class="quiet">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+:root{
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  color:#172033;background:#f3f6fb;font-synthesis:none;
+  --accent:#244fca;--accent-dark:#1c3fa6;--border:#e3e9f2;--muted:#64748b;
+}
+*{box-sizing:border-box}
+body{margin:0}
+.shell{max-width:1180px;margin:32px auto;padding:0 20px}
+header,.toolbar,.header-actions,.button-row{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;margin-bottom:22px;flex-wrap:wrap}
+h1{font-size:30px;margin:4px 0}
+h2{font-size:18px;margin:0 0 16px}
+.eyebrow{font-size:11px;letter-spacing:2px;color:var(--muted);font-weight:700;margin:0}
+.panel{background:#fff;border:1px solid var(--border);border-radius:16px;padding:22px;margin:16px 0;box-shadow:0 5px 20px #182b4b08}
+label{display:grid;gap:7px;font-size:13px;color:#526078;font-weight:600}
+input,select{border:1px solid #d6deea;border-radius:9px;padding:11px;font:inherit;min-width:0;color:#172033;background:#fff}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid #9db4f5;outline-offset:1px}
+button,.button-link{border:0;background:var(--accent);color:#fff;border-radius:9px;padding:11px 18px;font:inherit;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button:hover:not(:disabled),.button-link:hover{background:var(--accent-dark)}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.quiet{background:#e9eef8;color:#25334d}
+button.quiet:hover:not(:disabled){background:#dce5f6}
+button.danger{background:#fde8e6;color:#b42318}
+button.danger:hover:not(:disabled){background:#fbd5d1}
+nav{display:flex;gap:8px;border-bottom:1px solid #dce3ee;padding-bottom:12px;overflow-x:auto;margin-bottom:8px}
+.tab{background:transparent;color:#53627b;white-space:nowrap}
+.tab.active{background:#e6edff;color:#2048b5}
+.login{max-width:440px;margin:48px auto}
+.login form{display:grid;gap:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0}
+.stats article{background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px;display:grid;gap:10px}
+.stats span{font-size:13px;color:var(--muted);font-weight:500}
+.stats strong{font-size:30px}
+.stats.compact{margin:18px 0 0}
+.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;align-items:end}
+.formgrid .button-row{align-self:end}
+.button-row{flex-wrap:wrap}
+.button-row.center{justify-content:center;margin-top:12px}
+.table-wrap{overflow:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid #edf0f5;white-space:nowrap}
+th{color:#66738a;font-weight:600;background:#fafbfe;position:sticky;top:0}
+tbody tr:hover{background:#f7f9fd}
+td.actions{display:flex;gap:6px;flex-wrap:wrap}
+td.actions button{padding:6px 10px;font-size:12px;border-radius:7px}
+.hidden{display:none!important}
+.error{color:#b42318;min-height:1.2em}
+.ok{color:#167647;min-height:1.2em}
+.hint{color:var(--muted);font-size:13px;line-height:1.5;font-weight:400}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#e6f5ec;color:#167647}
+.badge.muted{background:#eef1f6;color:#5b6a80}
+.badge.warn{background:#fff3dc;color:#92600a}
+.badge.danger{background:#fde8e6;color:#b42318}
+.qr-result{margin-top:18px;padding:18px;border:1px solid #dce5f4;border-radius:12px;display:flex;justify-content:center;text-align:center}
+.qr-result img{width:min(320px,75vw);height:auto;image-rendering:pixelated;display:block;margin:12px auto}
+.qr-result h3{margin:0 0 8px}
+.qr-result p{color:var(--muted);font-size:13px;margin:4px 0}
+.countdown{font-weight:700;color:#173e9c!important;font-size:15px!important}
+.dialog{border:1px solid var(--border);border-radius:14px;padding:22px;max-width:420px;width:92vw}
+.dialog::backdrop{background:#0f172a66}
+.dialog form{display:grid;gap:12px}
+.dialog h2{margin:0}
+@media(max-width:760px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .formgrid{grid-template-columns:1fr}
+  .shell{margin:18px auto;padding:0 12px}
+  .panel{padding:16px}
+}

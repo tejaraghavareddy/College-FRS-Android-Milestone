@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Local secrets, database and captured images (never commit)
+.env
+.idea/
+.vscode/
+.idverify/
+data/
+toolchain/
+
+# Build outputs and installers
+*.apk
+*.aab
+*.keystore
+*.jks
+key.properties
