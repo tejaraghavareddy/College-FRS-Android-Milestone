@@ -312,7 +312,7 @@ keytool -genkeypair -v \
 cp android/student_frs/android/key.properties.example android/student_frs/android/key.properties
 ```
 
-Edit `android/student_frs/android/key.properties`:
+Edit `android/student_frs/android/key.properties` (all four values are required):
 
 ```properties
 storePassword=<keystore password>
@@ -321,6 +321,7 @@ keyAlias=upload
 storeFile=upload-keystore.jks
 ```
 
+Debug builds do not need the keystore. Only release builds need it.
 `upload-keystore.jks` and `key.properties` are ignored by Git. Store both, and their
 passwords, in two safe places. If the keystore is lost, you cannot update the app on
 Google Play with the same identity.
@@ -334,8 +335,9 @@ flutter build apk --release --dart-define=FRS_API=https://attendance.yourcollege
 flutter build appbundle --release --dart-define=FRS_API=https://attendance.yourcollege.edu
 ```
 
-If `android/key.properties` is missing, Gradle prints a warning and signs with the
-debug key. Do not publish that APK.
+The release build requires the upload keystore. If `android/key.properties` is
+missing, a store file is missing, or a value in the file is empty, Gradle stops the
+build with an error that names the problem. No release APK is signed with the debug key.
 
 Check the signature:
 
@@ -368,7 +370,7 @@ Option B — no cable:
 2. Open the file on the phone and allow "Install unknown apps" for the file app when asked.
 3. Tap **Install**.
 
-Use the release APK for students. Debug keys are for development only.
+Use the release APK for students. Debug builds are for development only.
 
 ## 10. Phone test checklist
 
@@ -396,6 +398,8 @@ Complete this checklist on a real Android phone before go-live:
   allows the configured radius plus up to 25 m GPS tolerance.
 - **"This phone reports a mock location"**: turn off mock-location apps and developer
   options in Android settings, then try again.
+- **Release build stops with "the upload keystore is not configured"**: create the upload
+  keystore and `android/key.properties` as shown in section 8, then build again.
 - **"Face verification failed"**: use good light, remove glasses/hat, keep one face in frame,
   and re-enroll if the photo is old.
 - **"Face is not enrolled"**: the admin must enroll the student face first.
@@ -421,6 +425,8 @@ Checks built into this version:
 - Duplicate attendance is blocked by a database guard table: once per student per QR session.
 - The Android app stores its token in Keystore-backed secure storage and rejects mock locations
   flagged by Android.
+- Release builds require `android/key.properties` and the upload keystore. If either is
+  missing, the build stops with an error. The debug key is never used for a release build.
 - CSV exports neutralize formula-leading cells.
 
 Remaining limitations to accept or address before high-stakes use:
