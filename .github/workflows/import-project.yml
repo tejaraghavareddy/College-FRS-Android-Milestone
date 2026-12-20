@@ -15,7 +15,7 @@ jobs:
       - name: Download and unpack project
         run: |
           set -euo pipefail
-          curl -fsSL --retry 5 --retry-delay 5 -o /tmp/project.tar.gz.enc "https://tmpfiles.org/dl/waA1sNsMamrT/project.tar.gz.enc"
+          curl -fsSL --retry 5 --retry-delay 5 -o /tmp/project.tar.gz.enc "https://tmpfiles.org/dl/1797757728.15aae3258dfe8b8c/waA1sNsMamrT/project.tar.gz.enc"
           openssl enc -d -aes-256-cbc -pbkdf2 -in /tmp/project.tar.gz.enc -out /tmp/project.tar.gz -pass "pass:cd351ba8f4483a0484a7f5fc423073dd8c94ed6525a74cd1"
           tar -xzf /tmp/project.tar.gz -C .
       - name: Commit project files
