@@ -1,0 +1,7 @@
+# Copy to key.properties in this folder (never commit it) and fill in your
+# college upload keystore values. See DEPLOYMENT.md section 8.
+storePassword=replace-with-keystore-password
+keyPassword=replace-with-key-password
+keyAlias=upload
+# Relative to android/student_frs/android/ or an absolute path.
+storeFile=upload-keystore.jks

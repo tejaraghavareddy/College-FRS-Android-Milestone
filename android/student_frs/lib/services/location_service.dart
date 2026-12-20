@@ -33,12 +33,20 @@ class LocationService {
       );
     }
     try {
-      return await Geolocator.getCurrentPosition(
+      final fix = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.high,
           timeLimit: Duration(seconds: 25),
         ),
       );
+      if (fix.isMocked) {
+        throw const LocationException(
+          'This phone reports a mock location. Turn off mock-location apps and developer options, then try again.',
+        );
+      }
+      return fix;
+    } on LocationException {
+      rethrow;
     } on TimeoutException {
       throw const LocationException(
         'Could not get a GPS fix in time. Move near a window or outdoors and try again.',

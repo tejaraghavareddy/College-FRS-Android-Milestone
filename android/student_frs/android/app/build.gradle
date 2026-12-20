@@ -5,6 +5,13 @@ plugins {
     id "dev.flutter.flutter-gradle-plugin"
 }
 
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file("key.properties")
+def hasReleaseKeystore = keystorePropertiesFile.exists()
+if (hasReleaseKeystore) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+
 android {
     namespace = "edu.college.student_frs"
     compileSdk = 36
@@ -27,11 +34,27 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            release {
+                keyAlias = keystoreProperties["keyAlias"]
+                keyPassword = keystoreProperties["keyPassword"]
+                storeFile = rootProject.file(keystoreProperties["storeFile"])
+                storePassword = keystoreProperties["storePassword"]
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Release builds keep Android's default network policy (HTTPS only) and
-            // require an upload keystore configured by the college before publishing.
-            signingConfig = signingConfigs.debug
+            // Release builds keep Android's default network policy (HTTPS only).
+            // Configure android/key.properties (see DEPLOYMENT.md) before publishing.
+            if (hasReleaseKeystore) {
+                signingConfig = signingConfigs.release
+            } else {
+                logger.warn("WARNING: android/key.properties is missing. The release APK is signed with the debug key and must not be published.")
+                signingConfig = signingConfigs.debug
+            }
             minifyEnabled = false
             shrinkResources = false
         }
