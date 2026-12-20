@@ -78,7 +78,9 @@ Release APK (HTTPS API only):
 ```bash
 flutter build apk --release --dart-define=FRS_API=https://attendance.yourcollege.edu
 ```
-Configure your own upload keystore in `android/app/build.gradle` before publishing.
+Create `android/key.properties` from `android/key.properties.example` and set your keystore
+(see `DEPLOYMENT.md` section 8) before publishing. Without it, Gradle prints a warning and
+signs the release APK with the debug key.
 
 ## Real-device test checklist
 
@@ -94,7 +96,10 @@ Configure your own upload keystore in `android/app/build.gradle` before publishi
 
 ## Release and production caveats
 
-The keystore is not included. Create a private upload keystore and keep the passwords out of Git.
-GPS coordinates can be spoofed on rooted/modified devices. A camera still image match is not
-equivalent to robust liveness detection. Use HTTPS, a production liveness mechanism, server-side
-rate limiting, privacy notice/consent, and a biometric retention/deletion policy before live use.
+The keystore is not included. Follow the signing steps in `DEPLOYMENT.md` section 8 and
+create a private upload keystore and keep the passwords out of Git.
+The app stores the session token in Keystore-backed secure storage (`flutter_secure_storage`)
+and rejects GPS fixes that Android marks as mock locations. Mock locations can still be hidden
+on rooted/modified devices. A camera still-image match is not equivalent to robust liveness
+detection. Use HTTPS, a production liveness mechanism, device attestation, privacy
+notice/consent, and a biometric retention/deletion policy before live use.
