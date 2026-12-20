@@ -88,12 +88,15 @@ development firewall. Debug builds allow HTTP; release builds allow HTTPS only.
 
 - A signed QR prevents edits to its session data, but a photographed QR can be shared while it
   remains valid. Use short expiry, manual deactivation, and a visible in-room display.
-- Android GPS can be mocked on rooted/developer-configured devices. The server checks reported
-  coordinates and accuracy, but this is not cryptographic proof of location. Add device
-  attestation and anti-mock-location controls for high-assurance deployment.
+- Android GPS can be mocked on rooted/developer-configured devices. The Android app now
+  refuses positions that Android flags as mock (`Position.isMocked`), and the server checks
+  reported coordinates and accuracy. This is still not cryptographic proof of location.
+  Add device attestation (for example Play Integrity) for high-assurance deployment.
 - Face similarity is not liveness detection. The existing engine compares an image to the
   enrolled face; it does not prove the image came from a live person. Add an active liveness
-  challenge / presentation-attack detection before production use.
+  challenge / presentation-attack detection before high-stakes production use.
+- The student app stores its session token in encrypted Android Keystore storage
+  (`flutter_secure_storage`). Older plain copies are migrated and removed.
 - Biometric images/templates and precise location are sensitive personal data. Obtain informed
   consent, restrict admin access, define retention/deletion periods, use HTTPS, back up securely,
   and avoid exposing GPS coordinates to ordinary student accounts.
