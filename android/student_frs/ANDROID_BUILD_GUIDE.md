@@ -79,8 +79,9 @@ Release APK (HTTPS API only):
 flutter build apk --release --dart-define=FRS_API=https://attendance.yourcollege.edu
 ```
 Create `android/key.properties` from `android/key.properties.example` and set your keystore
-(see `DEPLOYMENT.md` section 8) before publishing. Without it, Gradle prints a warning and
-signs the release APK with the debug key.
+(see `DEPLOYMENT.md` section 8) before you run the release build. If the file or the keystore
+is missing, Gradle stops with an error and gives the steps to fix it. A release APK is never
+signed with the debug key. Debug builds do not need the keystore.
 
 ## Real-device test checklist
 
