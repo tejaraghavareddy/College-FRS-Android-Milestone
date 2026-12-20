@@ -56,4 +56,7 @@ Install optional test helpers with `pip install pgserver httpx pytest`.
 - Set `FRS_JWT_SECRET` and `FRS_QR_SECRET` to different random values of at least 32 characters.
 - Change `FRS_ADMIN_PASSWORD` before deployment.
 - Use HTTPS in production and restrict `FRS_CORS_ORIGINS` to the dashboard origin.
-- GPS and face captures are still not proof against a determined attacker. See `DEPLOYMENT.md` for the security checklist.
+- The student app keeps its token in Keystore-backed secure storage and refuses GPS fixes
+  that Android marks as mock locations.
+- Liveness detection is still not implemented: face matching is not proof of a live person.
+  See `DEPLOYMENT.md` section 12 for the full security checklist and remaining limitations.
