@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -21,13 +22,15 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
-/// Talks to the FastAPI backend. Stores the session token in shared preferences.
+/// Talks to the FastAPI backend. Stores the session token in encrypted
+/// Android Keystore storage through flutter_secure_storage.
 class ApiClient {
   ApiClient({String? baseUrl}) : baseUrl = (baseUrl ?? apiBase).replaceAll(RegExp(r'/+$'), '') {
     _http = http.Client();
   }
 
   static const String _tokenKey = 'frs_token';
+  static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
   final String baseUrl;
   late http.Client _http;
   String? token;
@@ -39,18 +42,37 @@ class ApiClient {
   }
 
   Future<void> restore() async {
-    final prefs = await SharedPreferences.getInstance();
-    token = prefs.getString(_tokenKey);
+    try {
+      token = await _secureStorage.read(key: _tokenKey);
+      if (token != null && token!.isNotEmpty) return;
+      // One-time migration from the old plain SharedPreferences copy.
+      final prefs = await SharedPreferences.getInstance();
+      final legacy = prefs.getString(_tokenKey);
+      if (legacy != null && legacy.isNotEmpty) {
+        await _secureStorage.write(key: _tokenKey, value: legacy);
+        await prefs.remove(_tokenKey);
+        token = legacy;
+      }
+    } catch (_) {
+      // Treat an unreadable Keystore entry as signed out.
+      token = null;
+    }
   }
 
   Future<void> _saveToken(String value) async {
     token = value;
+    await _secureStorage.write(key: _tokenKey, value: value);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_tokenKey, value);
+    await prefs.remove(_tokenKey);
   }
 
   Future<void> clearSession() async {
     token = null;
+    try {
+      await _secureStorage.delete(key: _tokenKey);
+    } catch (_) {
+      // The token is already cleared in memory.
+    }
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_tokenKey);
   }
