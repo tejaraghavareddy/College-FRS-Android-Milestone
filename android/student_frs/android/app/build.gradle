@@ -12,6 +12,42 @@ if (hasReleaseKeystore) {
     keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
 }
 
+// A release build must use the college upload keystore. Stop the build with a
+// clear error if the signing file or the keystore file is missing.
+def releaseSigningProblems = []
+if (!hasReleaseKeystore) {
+    releaseSigningProblems << "android/student_frs/android/key.properties is missing."
+} else {
+    ["storeFile", "storePassword", "keyAlias", "keyPassword"].each { name ->
+        def value = keystoreProperties[name]
+        if (value == null || value.toString().trim().isEmpty()) {
+            releaseSigningProblems << "key.properties has no value for '${name}'."
+        }
+    }
+    if (releaseSigningProblems.isEmpty()) {
+        def storeFile = rootProject.file(keystoreProperties["storeFile"])
+        if (!storeFile.exists()) {
+            releaseSigningProblems << "The keystore file '${keystoreProperties["storeFile"]}' does not exist."
+        }
+    }
+}
+
+gradle.taskGraph.whenReady { graph ->
+    def isReleaseBuild = graph.allTasks.any { it.name.toLowerCase().contains("release") }
+    if (isReleaseBuild && !releaseSigningProblems.isEmpty()) {
+        throw new GradleException(
+            "Release build stopped: the upload keystore is not configured.\n" +
+            releaseSigningProblems.collect { " - " + it }.join("\n") + "\n" +
+            "Do this:\n" +
+            " 1. Create the keystore (see DEPLOYMENT.md section 8):\n" +
+            "    keytool -genkeypair -v -keystore android/student_frs/android/upload-keystore.jks \\\n" +
+            "      -keyalg RSA -keysize 2048 -validity 10000 -alias upload\n" +
+            " 2. Copy android/student_frs/android/key.properties.example to key.properties and fill it in.\n" +
+            " 3. Run the release build again.\n" +
+            "A release APK signed with the debug key is not allowed.")
+    }
+}
+
 android {
     namespace = "edu.college.student_frs"
     compileSdk = 36
@@ -48,13 +84,9 @@ android {
     buildTypes {
         release {
             // Release builds keep Android's default network policy (HTTPS only).
-            // Configure android/key.properties (see DEPLOYMENT.md) before publishing.
-            if (hasReleaseKeystore) {
-                signingConfig = signingConfigs.release
-            } else {
-                logger.warn("WARNING: android/key.properties is missing. The release APK is signed with the debug key and must not be published.")
-                signingConfig = signingConfigs.debug
-            }
+            // The upload keystore is required. gradle.taskGraph.whenReady above
+            // stops the build when key.properties or the keystore file is missing.
+            signingConfig = hasReleaseKeystore ? signingConfigs.release : signingConfigs.debug
             minifyEnabled = false
             shrinkResources = false
         }

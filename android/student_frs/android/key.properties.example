@@ -1,5 +1,7 @@
 # Copy to key.properties in this folder (never commit it) and fill in your
 # college upload keystore values. See DEPLOYMENT.md section 8.
+# Release builds need this file and the keystore file. Without them the release
+# build stops with an error. Debug builds do not use it.
 storePassword=replace-with-keystore-password
 keyPassword=replace-with-key-password
 keyAlias=upload
